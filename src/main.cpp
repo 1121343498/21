@@ -6,7 +6,10 @@
 #include "./dev/screen.h"
 #include "./dev/touch.h"
 #include "serial_cli.h"
-#include <demos/lv_demos.h>
+#include "ui_funcs.hpp"
+#include "./ui/ui.h"
+#include "./dev/stepper.hpp"
+// #include <demos/lv_demos.h>
 
 
  void setup()
@@ -14,10 +17,12 @@
     init_print();
     screen_setup();
     touch_init();
-    screen_setBrightness(255);
-    xtouch_touch_cal_setup();
-    lv_demo_widgets();
-    delay(100);
+    touch_cal_setup();
+    ui_init();
+    lv_timer_handler();
+    motor_init_params();
+    smooth_on();
+
  }
  
  void loop()

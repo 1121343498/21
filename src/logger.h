@@ -20,7 +20,7 @@ size_t logf(const char *format, ...) {
     size_t len = strlen(buf);
     if (len == 0 || buf[len - 1] != '\n') {
         ConsoleInfo.println();
-    }
+    } 
     return n;
 }
 

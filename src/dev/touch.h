@@ -6,7 +6,7 @@
 #include <TFT_eSPI.h>
 #include "screen.h"
 #include "filesystem.h"
-#include "../umeko_log.h"
+#include "../logger.h"
 
 #define XPT2046_IRQ 36
 #define XPT2046_MOSI 32
@@ -86,7 +86,7 @@ void xtouch_loadTouchConfig(XTouchPanelConfig &config)
     // Deserialize the JSON document
     DeserializationError error = deserializeJson(doc, file);
     if (error)
-        ConsoleError.println(F("[XTouch][Touch] Failed to read touch config"));
+        logln("[Touch] Failed to read touch config");
 
     config.xCalM = doc["xCalM"].as<float>();
     config.yCalM = doc["yCalM"].as<float>();
@@ -108,7 +108,7 @@ void xtouch_saveTouchConfig(XTouchPanelConfig &config)
 
 void xtouch_resetTouchConfig()
 {
-    logln("[FS] Resetting touch config");
+    logln("[TOUCH] Resetting TouchConfig");
     xtouch_filesystem_deleteFile(XTOUCH_FS, xtouch_paths_touch);
     delay(500);
     ESP.restart();
@@ -116,7 +116,7 @@ void xtouch_resetTouchConfig()
 
 bool hasTouchConfig()
 {
-    logln("[FS] Checking for touch config");
+    logf("[TOUCH] Checking for TouchConfig \"%s\"", xtouch_paths_touch);
     return xtouch_filesystem_exist(XTOUCH_FS, xtouch_paths_touch);
 }
 
@@ -150,11 +150,12 @@ void touch_init(){
     lv_indev_drv_register(&indev_drv);
 }
 
-void xtouch_touch_cal_setup(bool forceSetup = false)
+// 阻塞的：进入触摸校准的界面中
+void touch_cal_setup(bool forceSetup = false)
 {
     if (hasTouchConfig() && !forceSetup)
     {
-        logln("[TOUCH] Load from disk");
+        logf("[TOUCH] TouchConfig \"%s\" Loaded from disk", xtouch_paths_touch);
         xtouch_loadTouchConfig(x_touch_touchConfig);
         cal_loaded = true;
     }

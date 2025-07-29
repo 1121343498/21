@@ -2,7 +2,9 @@
 #define SERIAL_CLI_H
 #include <Arduino.h>
 #include "dev/touch.h"
-#include "umeko_log.h"
+#include "dev/stepper.hpp"
+#include "dev/filesystem.h"
+#include "logger.h"
 // ...existing code...
 
 // 声明 caltouch 命令的处理函数
@@ -12,14 +14,22 @@ void serial_cli_loop(){
         command = Serial.readStringUntil('\n');
         command.trim();
         if (command == "caltouch") {
-            xtouch_touch_cal_setup(true);
+            touch_cal_setup(true);
         } else if (command == "help" || command == "h") {
             Serial.println("Available commands:");
-            Serial.println("  caltouch - Start touch calibration");
-            Serial.println("  help, h  - Show this help message");
-        } else {
-            Serial.println("Unknown command: " + command);
-            Serial.println("Type 'help' or 'h' for a list of available commands.");
+            Serial.println("  caltouch   - Start touch calibration");
+            Serial.println("  help, h    - Show this help message");
+            Serial.println("  ls         - List files in the filesystem");
+            Serial.println("  cat <PATH> - Dump file into console");
+            Serial.println("  f<id> <frequency>   - Set Motor <id> frequency (Hz)");
+            Serial.println("  rps<id> <speed>     - Set Motor <id> rotation speed (rad/s)");
+        } else if (command.startsWith("f") || command.startsWith("rps") || command.startsWith("set")){
+            stepper_dealer(command);
+        } else if (command.startsWith("ls") || command.startsWith("cat")){
+            fs_dealer(command);
+        }else {
+            logf("[CLI] Unknown command \"%s\"", command.c_str());
+            logln("[CLI] Type 'help' or 'h' for a list of available commands.");
         }
     }
 }

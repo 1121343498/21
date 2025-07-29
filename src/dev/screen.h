@@ -4,7 +4,8 @@
 #include <TFT_eSPI.h>
 #include <lvgl.h>
 #include "SPIFFS.h"
-#include "../umeko_log.h"
+#include "../logger.h"
+#include "../globals.hpp"
 
 #define XPT2046_IRQ 36
 #define XPT2046_MOSI 32
@@ -29,6 +30,9 @@ static lv_disp_draw_buf_t draw_buf;
 static lv_color_t buf[4096];
 
 TFT_eSPI tft = TFT_eSPI(screenWidth, screenHeight); /* TFT instance */
+
+
+
 
 void xtouch_screen_setBackLedOn()
 {
@@ -62,9 +66,9 @@ void xtouch_screen_ledcAnalogWrite(uint8_t channel, uint32_t value, uint32_t val
     ledcWrite(channel, duty);
 }
 
-void screen_setBrightness(byte brightness)
+void screen_setBrightness(byte br)
 {
-    xtouch_screen_ledcAnalogWrite(LEDC_CHANNEL_0, brightness);
+    xtouch_screen_ledcAnalogWrite(LEDC_CHANNEL_0, br);
 }
 
 void xtouch_screen_setBackLedOff()
@@ -77,6 +81,20 @@ void xtouch_screen_setBackLedOff()
     digitalWrite(17, HIGH); // The LEDs are "active low", meaning HIGH == off, LOW == on
 }
 
+
+void smooth_off(){
+   for(int i=brightness; i>=0; i--){
+      screen_setBrightness(i);
+      delay(2);
+   }
+}
+
+void smooth_on(){
+   for(int i=0; i<brightness; i++){
+      screen_setBrightness(i);
+      delay(2);
+   }
+}
 
 void screen_setup()
 {
@@ -91,19 +109,18 @@ void screen_setup()
     logln("[SCREEN] Setup");
     pinMode(XPT2046_CS, OUTPUT);
     pinMode(TFT_CS, OUTPUT);
-
     digitalWrite(XPT2046_CS, HIGH); // Touch controller chip select (if used)
     digitalWrite(TFT_CS, HIGH);     // TFT screen chip select
+    
+    ledcSetup(LEDC_CHANNEL_0, LEDC_BASE_FREQ, LEDC_TIMER_12_BIT);
+    ledcAttachPin(LCD_BACK_LIGHT_PIN, LEDC_CHANNEL_0);
+    // screen_setBrightness(0);
     xtouch_screen_setBackLedOff();
-
+    screen_setBrightness(0);
     lv_init();
     tft.init();
 
-    ledcSetup(LEDC_CHANNEL_0, LEDC_BASE_FREQ, LEDC_TIMER_12_BIT);
-    ledcAttachPin(LCD_BACK_LIGHT_PIN, LEDC_CHANNEL_0);
-
     tft.setRotation( 3 ); /* Landscape orientation, flipped */
-
     lv_disp_draw_buf_init(&draw_buf, buf, NULL, 4096);
     /*Initialize the display*/
     static lv_disp_drv_t disp_drv;
