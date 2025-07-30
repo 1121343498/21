@@ -138,4 +138,13 @@ void fs_dealer(String cmd) {
     }
 }
 
+void filesystem_init() {
+    if (!SPIFFS.begin(true)) {
+        logln("[FS] SPIFFS Mount Failed");
+        return;
+    } else {
+        logln("[FS] SPIFFS Mount Successful");
+    } 
+}
+
 #endif

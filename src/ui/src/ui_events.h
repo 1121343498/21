@@ -10,7 +10,31 @@
 extern "C" {
 #endif
 
+void func_macro_start_cb(lv_event_t * e);
 void funcMacroTextAreaClicked(lv_event_t * e);
+void func_TextAreaM1StartClicked(lv_event_t * e);
+void func_M1_speed_start(lv_event_t * e);
+void func_ButtonM1Enable(lv_event_t * e);
+void func_ButtonM1Disable(lv_event_t * e);
+void func_TextAreaM2StartClicked(lv_event_t * e);
+void func_M2_speed_start(lv_event_t * e);
+void func_ButtonM2Enable(lv_event_t * e);
+void func_ButtonM2Disable(lv_event_t * e);
+void func_textAreaM1SpeedClicked(lv_event_t * e);
+void func_M1SpeedUnitChanged(lv_event_t * e);
+void func_m1_cw_cb_pushed(lv_event_t * e);
+void func_m1_cw_cb_released(lv_event_t * e);
+void func_m1_ccw_cb_pushed(lv_event_t * e);
+void func_m1_ccw_cb_released(lv_event_t * e);
+void func_textAreaM2SpeedClicked(lv_event_t * e);
+void func_wifi_disconnect_btn(lv_event_t * e);
+void func_wifi_connect_btn(lv_event_t * e);
+void func_m1_ms_changed(lv_event_t * e);
+void func_m1_angle_changed(lv_event_t * e);
+void func_m2_ms_changed(lv_event_t * e);
+void func_m2_angle_changed(lv_event_t * e);
+void func_macro_key_ready_btn(lv_event_t * e);
+void func_key_minus(lv_event_t * e);
 void func_key7(lv_event_t * e);
 void func_key8(lv_event_t * e);
 void func_key9(lv_event_t * e);

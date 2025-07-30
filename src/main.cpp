@@ -9,20 +9,24 @@
 #include "ui_funcs.hpp"
 #include "./ui/ui.h"
 #include "./dev/stepper.hpp"
+#include "./dev/filesystem.h"
 // #include <demos/lv_demos.h>
 
 
  void setup()
- {
+ { 
+    motor_disable();
     init_print();
+    filesystem_init();
+    motor_init_params();
     screen_setup();
     touch_init();
     touch_cal_setup();
     ui_init();
+    ui_init_params();
     lv_timer_handler();
-    motor_init_params();
     smooth_on();
-
+    motor_enable();
  }
  
  void loop()

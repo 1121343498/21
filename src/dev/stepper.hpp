@@ -28,6 +28,7 @@ class Stepper {
         void set_param(uint16_t, float);
         int rps_to_pulse_freq(float );
         int mmps_to_pulse_freq(float );
+        float pulse_freq_to_rps(int);
         uint16_t microstepping = 16;
         float step_angle = 1.8; // 每步角度
         float pulses_per_rev = 0.; // 每脉冲圈数
@@ -56,22 +57,28 @@ Stepper :: Stepper(uint8_t pul_pin, uint8_t dir_pin, uint8_t enable_pin, uint8_t
     digitalWrite(enable_pin, LOW); // 默认禁用电机
 
     ledcSetup(motor_channel, LEDC_BASE_FREQ, LEDC_TIMER_12_BIT);
-    ledcAttachPin(pul_pin, motor_channel);
+    // ledcAttachPin(pul_pin, motor_channel);
 
-    logf("[STEPPER] Motor In LEDC Channel %d initialized", motor_channel);
+    logf("[STEPPER %d] Initialized", motor_channel);
 }
 
 void Stepper :: run_freq(int freq_speed){
-    this -> enable(); // 确保电机已启用
+    
     if (freq_speed == 0) {
-        ledcWriteTone(motor_channel, 0); // 停止输出
+        // ledcWriteTone(motor_channel, 0); // 停止输出
+        ledcDetachPin(this->pul_pin); // 断开引脚
+        digitalWrite(this->pul_pin,  HIGH); // 停止输出
         return;
     }else if (freq_speed > 0) {
+        this -> enable(); // 确保电机已启用
         this->dir = HIGH;
+        ledcAttachPin(pul_pin, motor_channel);
         digitalWrite(this->dir_pin, HIGH);
-        ledcWriteTone(this->motor_channel, freq_speed);
+        ledcWriteTone(this->motor_channel, freq_speed); 
     }else{
+        this -> enable(); // 确保电机已启用
         this->dir = LOW;
+        ledcAttachPin(pul_pin, motor_channel);
         digitalWrite(this->dir_pin, LOW);
         ledcWriteTone(this->motor_channel, -freq_speed);
     }
@@ -79,15 +86,14 @@ void Stepper :: run_freq(int freq_speed){
 
 // 电机上电
 void Stepper :: enable() {
-
     digitalWrite(this->enable_pin, LOW);
-    logf("[STEPPER] Motor %d Enabled", this->motor_channel);
+    logf("[STEPPER %d] Enabled", this->motor_channel);
 }
 
 // 电机下电
 void Stepper :: disable() {
     digitalWrite(this->enable_pin, HIGH);
-    logf("[STEPPER] Motor %d Disable", this->motor_channel);
+    logf("[STEPPER %d] Disabled", this->motor_channel);
 }
 
 void Stepper :: set_param(uint16_t microstepping, float step_angle) {
@@ -95,19 +101,33 @@ void Stepper :: set_param(uint16_t microstepping, float step_angle) {
     this->microstepping = microstepping;
     this->step_angle = step_angle;
     this->is_param_set = true;
-    this->pulses_per_rev = (this->step_angle / this->microstepping) / 360.0f;
-    logf("[STEPPER] Motor %d param set: microstepping=%d, step_angle=%.2f", 
+    this->pulses_per_rev = (this->step_angle / (float)this->microstepping) / 360.0f;
+    logf("[STEPPER %d] Param set: microstepping=%d, step_angle=%.2f", 
          this->motor_channel, this->microstepping, this->step_angle);
+    logf("[STEPPER %d] pulses_per_rev calced into %.8f",
+        this->motor_channel, pulses_per_rev);
 }
 
 // 把转每分转换为脉冲频率，根据步距角和微步数计算
 int Stepper ::  rps_to_pulse_freq(float rps) {
-
     static float freq = 0.;
     if (rps == 0) return 0;
     if (rps < 0) {rps = -rps;}
     freq = rps / pulses_per_rev;
+    logf("[STEPPER %d] rps %.2f r/s convert to %d Hz",
+        this->motor_channel, rps, (int)freq);
     return (int)freq;
+}
+
+// 把转每分转换为脉冲频率，根据步距角和微步数计算
+float Stepper ::  pulse_freq_to_rps(int freq) {
+    static float rps = 0.;
+    if (freq == 0) return 0;
+    if (freq < 0) {freq = -freq;}
+    rps = (float)freq * pulses_per_rev;
+    logf("[STEPPER %d] freq %d Hz convert to %.2f r/s",
+        this->motor_channel, freq, rps);
+    return rps;
 }
 
 // 把毫米每秒转换为脉冲频率，根据步距角,微步和螺距计算
@@ -118,6 +138,7 @@ int Stepper ::  mmps_to_pulse_freq(float mmps) {
     if (mmps == 0) return 0;
     if (mmps < 0) {mmps = -mmps;}
     rps = mmps / this->pitch;
+    
     return rps_to_pulse_freq(rps);
 }
 
@@ -128,7 +149,7 @@ bool Stepper :: run_rps(float speed) {
         return false;
     }else{
         if (speed == 0.) {
-            ledcWriteTone(motor_channel, 0); // 停止输出
+            this->run_freq(0);
             return true;
         }else if (speed > 0.){
             this->run_freq(rps_to_pulse_freq(speed));
@@ -161,8 +182,9 @@ void loadMotorConfig(Stepper &stepper, const char *motor_setting_path)
     }
 
     stepper.microstepping = doc["microstepping"].as<uint16_t>();
-    stepper.pitch = doc["pitch"].as<float>();
-    stepper.step_angle = doc["step_angle"].as<float>();
+    stepper.set_param(
+        doc["microstepping"].as<uint16_t>(),
+        doc["step_angle"].as<float>());
     file.close();
     stepper.is_param_set = true;
     logf("[STEPPER %d] Loaded \"%s\": ms=%d, pitch=%.2f, sa=%.2f", 
@@ -186,7 +208,11 @@ void saveMotorConfig(Stepper &stepper, const char *motor_setting_path)
 bool check_ms(uint16_t ms){
     return (ms == 1 || ms == 2 || ms == 4 || ms == 8 || ms == 16 || ms == 32 || ms == 64 || ms == 128);
 }
+bool check_sa(float sa){
+    return (sa == 1.8 || sa == 0.9);
+}
 
+// 步进电机0: PUL=21, DIR=22, ENA=27, CHANNEL=2
 Stepper stepper_x(PUL0, DIR0, ENA0, MOTOR_CHANNEL_0);
 
 void stepper_dealer(String cmd) {
@@ -205,8 +231,18 @@ void stepper_dealer(String cmd) {
         if (check_ms(ms)){
             stepper_x.set_param(ms, stepper_x.step_angle);
             logf("[STEPPER 0] Set microstepping to %d", ms);
+            saveMotorConfig(stepper_x, motor0_setting_path);
         }else{
             logf("[STEPPER 0] Invalid microstepping value");
+        }
+    }else if(cmd.startsWith("set0 sa ")){
+        float sa = cmd.substring(8).toFloat();
+        if (check_sa(sa)){
+            stepper_x.set_param(stepper_x.microstepping, sa);
+            logf("[STEPPER 0] Set step angle to %.2f", sa);
+            saveMotorConfig(stepper_x, motor0_setting_path);
+        }else{
+            logf("[STEPPER 0] Invalid step angle value");
         }
     }else if(cmd.startsWith("set save")){
         saveMotorConfig(stepper_x, motor0_setting_path);
@@ -220,6 +256,14 @@ void stepper_dealer(String cmd) {
 // 从文件系统中初始化步进电机设置
 void motor_init_params(){
     loadMotorConfig(stepper_x, motor0_setting_path);
+    // stepper_x.enable(); // 确保电机已启用
+}
+
+void motor_disable(){
+    stepper_x.disable(); // 确保电机已启用
+}
+void motor_enable(){
+    stepper_x.enable(); // 确保电机已启用
 }
 
 #endif

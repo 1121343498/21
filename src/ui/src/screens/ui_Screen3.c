@@ -21,8 +21,23 @@ void ui_Screen3_screen_init(void)
     lv_obj_set_flex_align(ui_Container11, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(ui_Container11, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
+    ui_Button16 = lv_btn_create(ui_Container11);
+    lv_obj_set_width(ui_Button16, 47);
+    lv_obj_set_height(ui_Button16, 30);
+    lv_obj_set_x(ui_Button16, -85);
+    lv_obj_set_y(ui_Button16, 12);
+    lv_obj_set_align(ui_Button16, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_Button16, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_Button16, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_Label44 = lv_label_create(ui_Button16);
+    lv_obj_set_width(ui_Label44, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label44, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_Label44, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label44, "+");
+
     ui_TextAreaKeyNum = lv_textarea_create(ui_Container11);
-    lv_obj_set_width(ui_TextAreaKeyNum, 229);
+    lv_obj_set_width(ui_TextAreaKeyNum, 152);
     lv_obj_set_height(ui_TextAreaKeyNum, 38);
     lv_obj_set_x(ui_TextAreaKeyNum, 5);
     lv_obj_set_y(ui_TextAreaKeyNum, 17);
@@ -320,6 +335,7 @@ void ui_Screen3_screen_init(void)
     lv_obj_set_align(ui_Label37, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label37, ".");
 
+    lv_obj_add_event_cb(ui_Button16, ui_event_Button16, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Button14, ui_event_Button14, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Button1, ui_event_Button1, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_Button2, ui_event_Button2, LV_EVENT_ALL, NULL);

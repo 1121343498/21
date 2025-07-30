@@ -83,28 +83,28 @@ void xtouch_screen_setBackLedOff()
 
 
 void smooth_off(){
+    ledcAttachPin(LCD_BACK_LIGHT_PIN, LEDC_CHANNEL_0);
    for(int i=brightness; i>=0; i--){
       screen_setBrightness(i);
       delay(2);
    }
+   ledcDetachPin(LCD_BACK_LIGHT_PIN);
+   digitalWrite(LCD_BACK_LIGHT_PIN, LOW);
 }
 
 void smooth_on(){
+    ledcAttachPin(LCD_BACK_LIGHT_PIN, LEDC_CHANNEL_0);
    for(int i=0; i<brightness; i++){
       screen_setBrightness(i);
       delay(2);
    }
+   ledcDetachPin(LCD_BACK_LIGHT_PIN);
+   digitalWrite(LCD_BACK_LIGHT_PIN, HIGH);
 }
 
 void screen_setup()
 {
 
-    if (!SPIFFS.begin(true)) {
-        logln("[SCREEN] SPIFFS Mount Failed");
-        return;
-    } else {
-        logln("[SCREEN] SPIFFS Mount Successful");
-    }
     delay(200);
     logln("[SCREEN] Setup");
     pinMode(XPT2046_CS, OUTPUT);
@@ -113,7 +113,7 @@ void screen_setup()
     digitalWrite(TFT_CS, HIGH);     // TFT screen chip select
     
     ledcSetup(LEDC_CHANNEL_0, LEDC_BASE_FREQ, LEDC_TIMER_12_BIT);
-    ledcAttachPin(LCD_BACK_LIGHT_PIN, LEDC_CHANNEL_0);
+    // ledcAttachPin(LCD_BACK_LIGHT_PIN, LEDC_CHANNEL_0);
     // screen_setBrightness(0);
     xtouch_screen_setBackLedOff();
     screen_setBrightness(0);

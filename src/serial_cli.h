@@ -23,6 +23,7 @@ void serial_cli_loop(){
             Serial.println("  cat <PATH> - Dump file into console");
             Serial.println("  f<id> <frequency>   - Set Motor <id> frequency (Hz)");
             Serial.println("  rps<id> <speed>     - Set Motor <id> rotation speed (rad/s)");
+            Serial.println("  set<id> <item> <value>    - Set Motor <id> <item> [ms(microstep) / sa(step angle)] to <value>");
         } else if (command.startsWith("f") || command.startsWith("rps") || command.startsWith("set")){
             stepper_dealer(command);
         } else if (command.startsWith("ls") || command.startsWith("cat")){

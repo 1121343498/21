@@ -88,7 +88,7 @@ void ui_Screen1_screen_init(void)
 
     ui_TabPage2 = lv_tabview_add_tab(ui_TabView2, "MOTORS");
     lv_obj_set_flex_flow(ui_TabPage2, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(ui_TabPage2, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_flex_align(ui_TabPage2, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
     lv_obj_add_flag(ui_TabPage2, LV_OBJ_FLAG_SCROLL_ONE);     /// Flags
     lv_obj_set_scroll_dir(ui_TabPage2, LV_DIR_VER);
 
@@ -112,8 +112,8 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_x(ui_TextAreaM1Start, -81);
     lv_obj_set_y(ui_TextAreaM1Start, -20);
     lv_obj_set_align(ui_TextAreaM1Start, LV_ALIGN_CENTER);
-    if(".0123456789" == "") lv_textarea_set_accepted_chars(ui_TextAreaM1Start, NULL);
-    else lv_textarea_set_accepted_chars(ui_TextAreaM1Start, ".0123456789");
+    if(".0123456789-" == "") lv_textarea_set_accepted_chars(ui_TextAreaM1Start, NULL);
+    else lv_textarea_set_accepted_chars(ui_TextAreaM1Start, ".0123456789-");
     lv_textarea_set_placeholder_text(ui_TextAreaM1Start, "0.00");
 
 
@@ -122,7 +122,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_width(ui_Label13, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label13, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_Label13, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label13, "rad / s");
+    lv_label_set_text(ui_Label13, "r / s");
 
     ui_ButtonM1Start = lv_btn_create(ui_Panel4);
     lv_obj_set_width(ui_ButtonM1Start, 52);
@@ -139,12 +139,56 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_align(ui_Label15, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label15, "Start");
 
+    ui_Panel11 = lv_obj_create(ui_TabPage2);
+    lv_obj_set_width(ui_Panel11, 296);
+    lv_obj_set_height(ui_Panel11, 30);
+    lv_obj_set_align(ui_Panel11, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_Panel11, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_Panel11, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_clear_flag(ui_Panel11, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_Label38 = lv_label_create(ui_Panel11);
+    lv_obj_set_width(ui_Label38, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label38, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_Label38, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label38, "Motor 1");
+
+    ui_ButtonM1Enable = lv_btn_create(ui_Panel11);
+    lv_obj_set_width(ui_ButtonM1Enable, 67);
+    lv_obj_set_height(ui_ButtonM1Enable, 23);
+    lv_obj_set_align(ui_ButtonM1Enable, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_ButtonM1Enable, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_ButtonM1Enable, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_ButtonM1Enable, lv_color_hex(0x0D8723), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_ButtonM1Enable, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Label40 = lv_label_create(ui_ButtonM1Enable);
+    lv_obj_set_width(ui_Label40, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label40, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_Label40, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label40, "Enable");
+
+    ui_ButtonM1Disable = lv_btn_create(ui_Panel11);
+    lv_obj_set_width(ui_ButtonM1Disable, 66);
+    lv_obj_set_height(ui_ButtonM1Disable, 24);
+    lv_obj_set_align(ui_ButtonM1Disable, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_ButtonM1Disable, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_ButtonM1Disable, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_ButtonM1Disable, lv_color_hex(0xE60B0B), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_ButtonM1Disable, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Label39 = lv_label_create(ui_ButtonM1Disable);
+    lv_obj_set_width(ui_Label39, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label39, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_Label39, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label39, "Disable");
+
     ui_Panel3 = lv_obj_create(ui_TabPage2);
     lv_obj_set_width(ui_Panel3, 296);
     lv_obj_set_height(ui_Panel3, 45);
     lv_obj_set_align(ui_Panel3, LV_ALIGN_CENTER);
     lv_obj_set_flex_flow(ui_Panel3, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(ui_Panel3, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_flex_align(ui_Panel3, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_clear_flag(ui_Panel3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_Label9 = lv_label_create(ui_Panel3);
@@ -167,7 +211,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_width(ui_Label10, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_Label10, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_Label10, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_Label10, "rad / s");
+    lv_label_set_text(ui_Label10, "r / s");
 
     ui_ButtonM2Start = lv_btn_create(ui_Panel3);
     lv_obj_set_width(ui_ButtonM2Start, 52);
@@ -183,6 +227,50 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_height(ui_Label16, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_Label16, LV_ALIGN_CENTER);
     lv_label_set_text(ui_Label16, "Start");
+
+    ui_Panel12 = lv_obj_create(ui_TabPage2);
+    lv_obj_set_width(ui_Panel12, 296);
+    lv_obj_set_height(ui_Panel12, 30);
+    lv_obj_set_align(ui_Panel12, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_Panel12, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_Panel12, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_clear_flag(ui_Panel12, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_Label41 = lv_label_create(ui_Panel12);
+    lv_obj_set_width(ui_Label41, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label41, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_Label41, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label41, "Motor 2");
+
+    ui_ButtonM2Enable = lv_btn_create(ui_Panel12);
+    lv_obj_set_width(ui_ButtonM2Enable, 67);
+    lv_obj_set_height(ui_ButtonM2Enable, 24);
+    lv_obj_set_align(ui_ButtonM2Enable, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_ButtonM2Enable, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_ButtonM2Enable, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_ButtonM2Enable, lv_color_hex(0x0D8723), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_ButtonM2Enable, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Label42 = lv_label_create(ui_ButtonM2Enable);
+    lv_obj_set_width(ui_Label42, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label42, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_Label42, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label42, "Enable");
+
+    ui_ButtonM2Disable = lv_btn_create(ui_Panel12);
+    lv_obj_set_width(ui_ButtonM2Disable, 66);
+    lv_obj_set_height(ui_ButtonM2Disable, 24);
+    lv_obj_set_align(ui_ButtonM2Disable, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_ButtonM2Disable, LV_OBJ_FLAG_SCROLL_ON_FOCUS);     /// Flags
+    lv_obj_clear_flag(ui_ButtonM2Disable, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+    lv_obj_set_style_bg_color(ui_ButtonM2Disable, lv_color_hex(0xE60B0B), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_ButtonM2Disable, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_Label43 = lv_label_create(ui_ButtonM2Disable);
+    lv_obj_set_width(ui_Label43, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_Label43, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_align(ui_Label43, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_Label43, "Disable");
 
     ui_TabPage4 = lv_tabview_add_tab(ui_TabView2, "CONTROL");
     lv_obj_add_flag(ui_TabPage4, LV_OBJ_FLAG_SCROLL_ONE);     /// Flags
@@ -223,7 +311,7 @@ void ui_Screen1_screen_init(void)
 
 
     ui_DropdownM1SpeedType = lv_dropdown_create(ui_Panel7);
-    lv_dropdown_set_options(ui_DropdownM1SpeedType, "Hz\nrad/s");
+    lv_dropdown_set_options(ui_DropdownM1SpeedType, "Hz\nr / s");
     lv_obj_set_width(ui_DropdownM1SpeedType, 112);
     lv_obj_set_height(ui_DropdownM1SpeedType, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DropdownM1SpeedType, LV_ALIGN_CENTER);
@@ -299,7 +387,7 @@ void ui_Screen1_screen_init(void)
 
 
     ui_DropdownM2SpeedType = lv_dropdown_create(ui_Panel8);
-    lv_dropdown_set_options(ui_DropdownM2SpeedType, "Hz\nrad/s");
+    lv_dropdown_set_options(ui_DropdownM2SpeedType, "Hz\nr / s");
     lv_obj_set_width(ui_DropdownM2SpeedType, 112);
     lv_obj_set_height(ui_DropdownM2SpeedType, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_align(ui_DropdownM2SpeedType, LV_ALIGN_CENTER);
@@ -598,10 +686,29 @@ void ui_Screen1_screen_init(void)
 
 
 
+    lv_obj_add_event_cb(ui_btnMacroStart, ui_event_btnMacroStart, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaMacro, ui_event_TextAreaMacro, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_TextAreaM1Start, ui_event_TextAreaM1Start, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM1Start, ui_event_ButtonM1Start, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM1Enable, ui_event_ButtonM1Enable, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM1Disable, ui_event_ButtonM1Disable, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_TextAreaM2Start, ui_event_TextAreaM2Start, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM2Start, ui_event_ButtonM2Start, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM2Enable, ui_event_ButtonM2Enable, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM2Disable, ui_event_ButtonM2Disable, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaM1Speed, ui_event_TextAreaM1Speed, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DropdownM1SpeedType, ui_event_DropdownM1SpeedType, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM1CW, ui_event_ButtonM1CW, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM1CCW, ui_event_ButtonM1CCW, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaM2Speed, ui_event_TextAreaM2Speed, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DropdownM2SpeedType, ui_event_DropdownM2SpeedType, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaSSID, ui_event_TextAreaSSID, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaPWD, ui_event_TextAreaPWD, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonDisconnect, ui_event_ButtonDisconnect, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonConnect, ui_event_ButtonConnect, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DropdownM1MicroSteps, ui_event_DropdownM1MicroSteps, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DropdownM1StepAngle, ui_event_DropdownM1StepAngle, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DropdownM2MicroSteps, ui_event_DropdownM2MicroSteps, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_DropdownM2StepAngle, ui_event_DropdownM2StepAngle, LV_EVENT_ALL, NULL);
 
 }
