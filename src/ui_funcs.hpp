@@ -9,9 +9,23 @@
 #include "dev/stepper.hpp"
 
 
+u_int16_t findIndexByValue(u_int16_t value, u_int16_t* lst, u_int16_t size) {
+    for (int i = 0; i < size; i++) {
+        if (lst[i] == value) {
+            return i;
+        }
+    }
+    return 0; // 未找到
+}
+
+u_int16_t ms_table[] = {1,2,4,8,16,32,64,128,256};
+float sa_table[] = {0.9, 1.8};
 // 从文件中加载参数，并更新UI中的显示
 void ui_init_params(){
-
+    lv_dropdown_set_selected(ui_DropdownM1MicroSteps, 
+        findIndexByValue(stepper_x.microstepping, ms_table, 9));
+    lv_dropdown_set_selected(ui_DropdownM2MicroSteps, 
+        findIndexByValue(stepper_y.microstepping, ms_table, 9));
 }
 
 // =========================数字输入键盘====================================
@@ -159,6 +173,27 @@ void func_M1SpeedUnitChanged(lv_event_t * e){
     }
 }
 
+void func_M2SpeedUnitChanged(lv_event_t * e){
+    static float r_spd = 0;
+    static int   f_spd = 0;
+    static uint8_t last_index = 0;
+    if (lv_dropdown_get_selected(ui_DropdownM2SpeedType)==0){
+        // Hz
+        if (last_index==0) {return;}
+        last_index = 0;
+        r_spd = String(lv_textarea_get_text(ui_TextAreaM2Speed)).toFloat();
+        f_spd = stepper_y.rps_to_pulse_freq(r_spd);
+        lv_textarea_set_text(ui_TextAreaM2Speed, String(f_spd).c_str());
+    }else{
+        // r/s
+        if (last_index==1) {return;}
+        last_index = 1;
+        f_spd = String(lv_textarea_get_text(ui_TextAreaM2Speed)).toInt();
+        r_spd = stepper_y.pulse_freq_to_rps(f_spd);
+        lv_textarea_set_text(ui_TextAreaM2Speed, String(r_spd).c_str());
+    }
+}
+
 void func_m1_cw_cb_pushed(lv_event_t * e){
  static int   f_spd = 0;
  static float r_spd = 0;
@@ -272,8 +307,7 @@ void func_M2_speed_start(lv_event_t * e){
     }
 }
 
-u_int16_t ms_table[] = {1,2,4,8,16,32,64,128,256};
-float sa_table[] = {0.9, 1.8};
+
 // =========================步进参数设置====================================
 void func_m1_ms_changed(lv_event_t * e)
 {
@@ -289,14 +323,14 @@ void func_m1_angle_changed(lv_event_t * e)
 
 void func_m2_ms_changed(lv_event_t * e)
 {
-	float ms_select = sa_table[lv_dropdown_get_selected(ui_DropdownM2MicroSteps)];
+	float ms_select = ms_table[lv_dropdown_get_selected(ui_DropdownM2MicroSteps)];
     config_setting(stepper_y, String("ms ") + String(ms_select), motor1_setting_path);
 }
 
 void func_m2_angle_changed(lv_event_t * e)
 {
 	float sa_select = sa_table[lv_dropdown_get_selected(ui_DropdownM2MicroSteps)];
-    config_setting(stepper_y, String("ms ") + String(sa_select), motor1_setting_path);
+    config_setting(stepper_y, String("sa ") + String(sa_select), motor1_setting_path);
 }
 
 

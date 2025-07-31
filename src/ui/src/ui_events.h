@@ -22,6 +22,7 @@ void func_ButtonM2Enable(lv_event_t * e);
 void func_ButtonM2Disable(lv_event_t * e);
 void func_textAreaM1SpeedClicked(lv_event_t * e);
 void func_M1SpeedUnitChanged(lv_event_t * e);
+void func_M2SpeedUnitChanged(lv_event_t * e);
 void func_m1_cw_cb_pushed(lv_event_t * e);
 void func_m1_cw_cb_released(lv_event_t * e);
 void func_m1_ccw_cb_pushed(lv_event_t * e);

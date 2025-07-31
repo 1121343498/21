@@ -348,7 +348,7 @@ void ui_event_DropdownM2SpeedType(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_VALUE_CHANGED) {
-        func_M1SpeedUnitChanged(e);
+        func_M2SpeedUnitChanged(e);
     }
 }
 void ui_event_ButtonM2CW(lv_event_t * e)

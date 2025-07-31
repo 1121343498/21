@@ -35,6 +35,6 @@
  {
   lv_timer_handler(); /* let the GUI do its work */
   serial_cli_loop();
-  delay( 5 );
+//   delay( 5 );
  }
  

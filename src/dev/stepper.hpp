@@ -13,8 +13,8 @@
 #define DIR0 22
 #define PUL0 21
 #define ENA0 27
-#define DIR1 16
-#define PUL1 17
+#define DIR1 3
+#define PUL1 1
 #define MOTOR_CHANNEL_0 0
 #define MOTOR_CHANNEL_1 2
 
@@ -43,7 +43,7 @@ class Stepper {
         uint8_t dir_pin;
         uint8_t pul_pin;
         uint8_t enable_pin;
-
+        bool use_with_uart0 = false;  // pul和uart公用
         bool dir = LOW; // 方向
         
 
@@ -58,6 +58,9 @@ Stepper :: Stepper(uint8_t pul_pin, uint8_t dir_pin, uint8_t enable_pin, uint8_t
     pinMode(dir_pin, OUTPUT);
     // digitalWrite(dir_pin, LOW);
     pinMode(enable_pin, OUTPUT);
+    if (this->pul_pin==1) {
+        this -> use_with_uart0 = true;
+    }
     digitalWrite(enable_pin, LOW); // 默认禁用电机
 
     ledcSetup(motor_channel, LEDC_BASE_FREQ, LEDC_TIMER_12_BIT);
@@ -72,17 +75,29 @@ void Stepper :: run_freq(int freq_speed){
         // ledcWriteTone(motor_channel, 0); // 停止输出
         ledcDetachPin(this->pul_pin); // 断开引脚
         digitalWrite(this->pul_pin,  HIGH); // 停止输出
+        if (this -> use_with_uart0){
+            Serial.begin(115200);
+            Serial.setTimeout(0);
+        }
         return;
     }else if (freq_speed > 0) {
         this -> enable(); // 确保电机已启用
         this->dir = HIGH;
-        ledcAttachPin(pul_pin, motor_channel);
+        if (this -> use_with_uart0){
+            Serial.flush();
+            Serial.end();
+        }
+        ledcAttachPin(this->pul_pin, this->motor_channel);
         digitalWrite(this->dir_pin, HIGH);
         ledcWriteTone(this->motor_channel, freq_speed); 
     }else{
         this -> enable(); // 确保电机已启用
         this->dir = LOW;
-        ledcAttachPin(pul_pin, motor_channel);
+        if (this -> use_with_uart0){
+            Serial.flush();
+            Serial.end();
+        }
+        ledcAttachPin(this->pul_pin, this->motor_channel);
         digitalWrite(this->dir_pin, LOW);
         ledcWriteTone(this->motor_channel, -freq_speed);
     }
@@ -157,8 +172,7 @@ bool Stepper :: run_rps(float speed) {
             return true;
         }else if (speed > 0.){
             this->run_freq(rps_to_pulse_freq(speed));
-        }else
-        {   
+        }else{
             this->run_freq(-rps_to_pulse_freq(speed));
         }
         return true;
