@@ -11,6 +11,7 @@
 #include "./dev/stepper.hpp"
 #include "./dev/filesystem.h"
 #include "./dev/network.hpp"
+#include "macro.hpp"
 // #include <demos/lv_demos.h>
 
 
@@ -19,6 +20,7 @@
     motor_disable();
     init_print();
     filesystem_init();
+    load_macro();
     wifi_initalize_from_file();
     motor_init_params();
     screen_setup();
@@ -35,6 +37,7 @@
  {
   lv_timer_handler(); /* let the GUI do its work */
   serial_cli_loop();
+  macro_looper();
 //   delay( 5 );
  }
  

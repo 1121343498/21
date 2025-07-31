@@ -7,6 +7,7 @@
 #include "ui/src/ui_events.h"
 #include "ui/ui.h"
 #include "dev/stepper.hpp"
+#include "macro.hpp"
 
 
 u_int16_t findIndexByValue(u_int16_t value, u_int16_t* lst, u_int16_t size) {
@@ -26,6 +27,7 @@ void ui_init_params(){
         findIndexByValue(stepper_x.microstepping, ms_table, 9));
     lv_dropdown_set_selected(ui_DropdownM2MicroSteps, 
         findIndexByValue(stepper_y.microstepping, ms_table, 9));
+    lv_textarea_set_text(ui_TextAreaMacro, get_macro_content().c_str());
 }
 
 // =========================数字输入键盘====================================
@@ -140,15 +142,28 @@ void func_TextAreaM2StartClicked(lv_event_t * e){
 
 // =========================宏命令输入框====================================
 void funcMacroTextAreaClicked(lv_event_t * e){
-
+    const char *text = lv_textarea_get_text(ui_TextAreaMacro);
+    lv_textarea_set_text(ui_TextAreaKey, text);  
 }
 
 void func_macro_start_cb(lv_event_t * e){
-
+    static bool is_started = false;
+    if (!is_started){
+        lv_obj_set_style_bg_color(ui_btnMacroStart, lv_color_hex(0xE60B0B), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_label_set_text(ui_Label7, "Stop");
+        start_macro();
+        is_started = true;
+    }else{
+        lv_obj_set_style_bg_color(ui_btnMacroStart, lv_color_hex(0x0D8723), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_label_set_text(ui_Label7, "Start");
+        stop_macro();
+        is_started = false;
+    }
 }
 
 void func_macro_key_ready_btn(lv_event_t * e){
-    
+    const char *text = lv_textarea_get_text(ui_TextAreaKey);
+    lv_textarea_set_text(ui_TextAreaMacro, text);  
 }
 
 // =========================步进电机按钮====================================
