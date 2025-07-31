@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "*.c": "c",
-        "ui.h": "c"
+        "ui.h": "c",
+        "filesystem": "cpp"
     }
 }

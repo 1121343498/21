@@ -10,6 +10,7 @@
 #include "./ui/ui.h"
 #include "./dev/stepper.hpp"
 #include "./dev/filesystem.h"
+#include "./dev/network.hpp"
 // #include <demos/lv_demos.h>
 
 
@@ -18,6 +19,7 @@
     motor_disable();
     init_print();
     filesystem_init();
+    wifi_initalize_from_file();
     motor_init_params();
     screen_setup();
     touch_init();

@@ -192,14 +192,51 @@ void func_m1_ccw_cb_released(lv_event_t * e){
     stepper_x.run_freq(0);
 }
 
+void func_m2_cw_cb_pushed(lv_event_t * e){
+ static int   f_spd = 0;
+ static float r_spd = 0;
+ if (lv_dropdown_get_selected(ui_DropdownM2SpeedType)==0){
+    // Hz
+    f_spd = String(lv_textarea_get_text(ui_TextAreaM2Speed)).toInt();
+    stepper_y.run_freq(f_spd);
+ }else{
+    // rad/s
+    r_spd = String(lv_textarea_get_text(ui_TextAreaM2Speed)).toFloat();
+    stepper_y.run_rps(r_spd);
+ }
+}
+void func_m2_cw_cb_released(lv_event_t * e){
+    stepper_y.run_freq(0);
+}
+void func_m2_ccw_cb_pushed(lv_event_t * e){
+ static int   f_spd = 0;
+ static float r_spd = 0;
+ if (lv_dropdown_get_selected(ui_DropdownM2SpeedType)==0){
+    // Hz
+    f_spd = String(lv_textarea_get_text(ui_TextAreaM2Speed)).toInt();
+    stepper_y.run_freq(-f_spd);
+ }else{
+    // rad/s
+    r_spd = String(lv_textarea_get_text(ui_TextAreaM2Speed)).toFloat();
+    stepper_y.run_rps(-r_spd);
+ }
+}
+void func_m2_ccw_cb_released(lv_event_t * e){
+    stepper_y.run_freq(0);
+}
+
 void func_ButtonM1Enable(lv_event_t * e){
     stepper_x.enable();
 }
 void func_ButtonM1Disable(lv_event_t * e){
     stepper_x.disable();
 }
-void func_ButtonM2Enable(lv_event_t * e){}
-void func_ButtonM2Disable(lv_event_t * e){}
+void func_ButtonM2Enable(lv_event_t * e){
+    stepper_y.enable();
+}
+void func_ButtonM2Disable(lv_event_t * e){
+    stepper_y.disable();
+}
 
 void func_M1_speed_start(lv_event_t * e){
     static float r_spd = 0;
@@ -218,27 +255,48 @@ void func_M1_speed_start(lv_event_t * e){
     }
 }
 
-void func_M2_speed_start(lv_event_t * e){}
+void func_M2_speed_start(lv_event_t * e){
+    static float r_spd = 0;
+    static bool state = false;
+    if (!state){
+        r_spd = String(lv_textarea_get_text(ui_TextAreaM2Start)).toFloat();
+        stepper_y.run_rps(r_spd);
+        state = true;
+        lv_obj_set_style_bg_color(ui_ButtonM2Start, lv_color_hex(0xE60B0B), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_label_set_text(ui_Label16, "Stop");
+    }else{
+        stepper_y.run_rps(0);
+        state = false;
+        lv_obj_set_style_bg_color(ui_ButtonM2Start, lv_color_hex(0x0D8723), LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_label_set_text(ui_Label16, "Start");
+    }
+}
 
+u_int16_t ms_table[] = {1,2,4,8,16,32,64,128,256};
+float sa_table[] = {0.9, 1.8};
 // =========================步进参数设置====================================
 void func_m1_ms_changed(lv_event_t * e)
 {
-	// Your code here
+	u_int16_t ms_select = ms_table[lv_dropdown_get_selected(ui_DropdownM1MicroSteps)];
+    config_setting(stepper_x, String("ms ") + String(ms_select), motor0_setting_path);
 }
 
 void func_m1_angle_changed(lv_event_t * e)
 {
-	// Your code here
+	u_int16_t sa_select = ms_table[lv_dropdown_get_selected(ui_DropdownM1MicroSteps)];
+    config_setting(stepper_x, String("sa ") + String(sa_select), motor0_setting_path);
 }
 
 void func_m2_ms_changed(lv_event_t * e)
 {
-	// Your code here
+	float ms_select = sa_table[lv_dropdown_get_selected(ui_DropdownM2MicroSteps)];
+    config_setting(stepper_y, String("ms ") + String(ms_select), motor1_setting_path);
 }
 
 void func_m2_angle_changed(lv_event_t * e)
 {
-	// Your code here
+	float sa_select = sa_table[lv_dropdown_get_selected(ui_DropdownM2MicroSteps)];
+    config_setting(stepper_y, String("ms ") + String(sa_select), motor1_setting_path);
 }
 
 

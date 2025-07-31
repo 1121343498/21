@@ -203,6 +203,8 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_x(ui_TextAreaM2Start, -81);
     lv_obj_set_y(ui_TextAreaM2Start, -20);
     lv_obj_set_align(ui_TextAreaM2Start, LV_ALIGN_CENTER);
+    if(".0123456789-" == "") lv_textarea_set_accepted_chars(ui_TextAreaM2Start, NULL);
+    else lv_textarea_set_accepted_chars(ui_TextAreaM2Start, ".0123456789-");
     lv_textarea_set_placeholder_text(ui_TextAreaM2Start, "0.00");
 
 
@@ -607,7 +609,7 @@ void ui_Screen1_screen_init(void)
     lv_label_set_text(ui_Label11, "Micro Step");
 
     ui_DropdownM1MicroSteps = lv_dropdown_create(ui_Container6);
-    lv_dropdown_set_options(ui_DropdownM1MicroSteps, "4\n8\n16\n32\n64\n128\n256");
+    lv_dropdown_set_options(ui_DropdownM1MicroSteps, "1\n2\n4\n8\n16\n32\n64\n128\n256");
     lv_obj_set_width(ui_DropdownM1MicroSteps, 69);
     lv_obj_set_height(ui_DropdownM1MicroSteps, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_DropdownM1MicroSteps, -91);
@@ -659,7 +661,7 @@ void ui_Screen1_screen_init(void)
     lv_label_set_text(ui_Label19, "Micro Step");
 
     ui_DropdownM2MicroSteps = lv_dropdown_create(ui_Container4);
-    lv_dropdown_set_options(ui_DropdownM2MicroSteps, "4\n8\n16\n32\n64\n128\n256");
+    lv_dropdown_set_options(ui_DropdownM2MicroSteps, "1\n2\n4\n8\n16\n32\n64\n128\n256");
     lv_obj_set_width(ui_DropdownM2MicroSteps, 69);
     lv_obj_set_height(ui_DropdownM2MicroSteps, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_DropdownM2MicroSteps, -91);
@@ -702,6 +704,8 @@ void ui_Screen1_screen_init(void)
     lv_obj_add_event_cb(ui_ButtonM1CCW, ui_event_ButtonM1CCW, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaM2Speed, ui_event_TextAreaM2Speed, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_DropdownM2SpeedType, ui_event_DropdownM2SpeedType, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM2CW, ui_event_ButtonM2CW, LV_EVENT_ALL, NULL);
+    lv_obj_add_event_cb(ui_ButtonM2CCW, ui_event_ButtonM2CCW, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaSSID, ui_event_TextAreaSSID, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_TextAreaPWD, ui_event_TextAreaPWD, LV_EVENT_ALL, NULL);
     lv_obj_add_event_cb(ui_ButtonDisconnect, ui_event_ButtonDisconnect, LV_EVENT_ALL, NULL);

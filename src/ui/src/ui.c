@@ -77,8 +77,10 @@ lv_obj_t * ui_TextAreaM2Speed;
 void ui_event_DropdownM2SpeedType(lv_event_t * e);
 lv_obj_t * ui_DropdownM2SpeedType;
 lv_obj_t * ui_Panel9;
+void ui_event_ButtonM2CW(lv_event_t * e);
 lv_obj_t * ui_ButtonM2CW;
 lv_obj_t * ui_Label23;
+void ui_event_ButtonM2CCW(lv_event_t * e);
 lv_obj_t * ui_ButtonM2CCW;
 lv_obj_t * ui_Label24;
 lv_obj_t * ui_TabPage3;
@@ -347,6 +349,28 @@ void ui_event_DropdownM2SpeedType(lv_event_t * e)
     lv_obj_t * target = lv_event_get_target(e);
     if(event_code == LV_EVENT_VALUE_CHANGED) {
         func_M1SpeedUnitChanged(e);
+    }
+}
+void ui_event_ButtonM2CW(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_PRESSED) {
+        func_m2_cw_cb_pushed(e);
+    }
+    if(event_code == LV_EVENT_RELEASED) {
+        func_m2_cw_cb_released(e);
+    }
+}
+void ui_event_ButtonM2CCW(lv_event_t * e)
+{
+    lv_event_code_t event_code = lv_event_get_code(e);
+    lv_obj_t * target = lv_event_get_target(e);
+    if(event_code == LV_EVENT_PRESSED) {
+        func_m2_ccw_cb_pushed(e);
+    }
+    if(event_code == LV_EVENT_RELEASED) {
+        func_m2_ccw_cb_released(e);
     }
 }
 void ui_event_TextAreaSSID(lv_event_t * e)
