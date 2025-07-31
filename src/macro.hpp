@@ -4,6 +4,10 @@
 #include "globals.hpp"
 #include "dev/filesystem.h"
 #include "dev/stepper.hpp"
+
+#include <lvgl.h>
+#include "ui/ui.h"
+
 const char* macro_path = "/macro.txt"; // 以 / 开头的绝对路径
 
 int macro_position = 0; // 全局变量，记录宏文件执行到的位置
@@ -31,10 +35,11 @@ class MacroList {
 private:
     MacroCommand* head;
     MacroCommand* current;
-    int size;
+    
     static const int MAX_SIZE = 100;
 
 public:
+    int size;
     MacroList() : head(nullptr), current(nullptr), size(0) {}
     ~MacroList() { clear(); }
 
@@ -74,7 +79,7 @@ public:
     void showCommands() {
         MacroCommand* temp = head;
         int index = 0;
-        logln("[MACRO] 已加载的宏命令列表:");
+        logln("[MACRO] MACRO COMMANDS:");
         while (temp) {
             if (temp->type == FREQ_CHANGE) {
                 logf("  %3d: f%d %d\n", index, temp->motor_id, (int)temp->value);
@@ -86,7 +91,7 @@ public:
             temp = temp->next;
             index++;
         }
-        logf("[MACRO] 共%d条命令\n", size);
+        logf("[MACRO] Total %d lines of MACROS\n", size);
     }
 };
 
@@ -95,13 +100,13 @@ MacroList macroList;
 void load_macro() {
 
     if (!UMEKO_FS.exists(macro_path)) {
-        logf("[MACRO] 宏文件 \"%s\" 不存在\n", macro_path);
+        logf("[MACRO] File \"%s\" Not exists\n", macro_path);
         return;
     }
 
     fs::File macroFile = UMEKO_FS.open(macro_path, "r");
     if (!macroFile) {
-        logf("[MACRO] 无法打开宏文件 \"%s\"\n", macro_path);
+        logf("[MACRO] File  \"%s\" can not open\n", macro_path);
         return;
     }
 
@@ -120,7 +125,7 @@ void load_macro() {
             int speed = line.substring(3).toInt();
             if (!macroList.add(FREQ_CHANGE, motor_id, speed)) {
                 if (!capacityWarning) {
-                    logf("[MACRO] 警告：宏命令数量超过100条，后续命令将被忽略（总行数：%d）\n", totalLines);
+                    logf("[MACRO] Warning: %d lines > 100 lines limit.\n", totalLines);
                     capacityWarning = true;
                 }
             } else {
@@ -133,19 +138,19 @@ void load_macro() {
             float rps = line.substring(5).toFloat();
             if (!macroList.add(RPS_CHANGE, motor_id, rps)) {
                 if (!capacityWarning) {
-                    logf("[MACRO] 警告：宏命令数量超过100条，后续命令将被忽略（总行数：%d）\n", totalLines);
+                    logf("[MACRO] Warning: %d lines > 100 lines limit.\n", totalLines);
                     capacityWarning = true;
                 }
             } else {
                 loadedLines++;
             }
         }
-        // s<int>
+        // s <int>
         else if (line.startsWith("s")) {
             int delay = line.substring(1).toInt();
             if (!macroList.add(SLEEP, 0, delay)) {
                 if (!capacityWarning) {
-                    logf("[MACRO] 警告：宏命令数量超过100条，后续命令将被忽略（总行数：%d）\n", totalLines);
+                    logf("[MACRO] Warning: %d lines > 100 lines limit.\n", totalLines);
                     capacityWarning = true;
                 }
             } else {
@@ -154,20 +159,27 @@ void load_macro() {
         }
     }
     macroFile.close();
-    logf("[MACRO] 宏加载完成：共%d行，成功加载%d行\n", totalLines, loadedLines);
+    logf("[MACRO] MACRO loaded: totle: %d / loaded: %d \n", totalLines, loadedLines);
 }
 
 void start_macro() {
     macroList.resetCurrent();
     macro_running = true;
     macro_position = 0;
-    logln("[MACRO] 宏文件已加载，开始执行");
+    logln("[MACRO] Macro loaded and started");
 }
 
 void stop_macro() {
     macro_running = false; // 停止宏执行模式
     macro_position = 0;    // 重置行数
-    logln("[MACRO] 宏执行已停止");
+    stepper_x.run_freq(0);
+    stepper_y.run_freq(0);
+    logln("[MACRO] Macro stopped");
+}
+
+void macro_cb(int process_id, int process_len){
+    u_int8_t process_percent = process_id * 100 / process_len;
+    lv_bar_set_value(ui_BarMacro, process_percent, LV_ANIM_ON);
 }
 
 void macro_looper() {
@@ -188,6 +200,7 @@ void macro_looper() {
     MacroCommand* cmd = macroList.getNext();
     if (cmd) {
         macro_position++;
+        macro_cb(macro_position, macroList.size); // 进度回调
         if (cmd->type == FREQ_CHANGE) {
             if (cmd->motor_id == 0) stepper_x.run_freq((int)cmd->value);
             else if (cmd->motor_id == 1) stepper_y.run_freq((int)cmd->value);
@@ -232,5 +245,8 @@ bool save_macro(String content){
     return true;
 }
 
+uint16_t get_macro_lenght(){ 
+    return macroList.size;
+}
 
 #endif // MACRO_HPP

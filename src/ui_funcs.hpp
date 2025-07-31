@@ -28,6 +28,7 @@ void ui_init_params(){
     lv_dropdown_set_selected(ui_DropdownM2MicroSteps, 
         findIndexByValue(stepper_y.microstepping, ms_table, 9));
     lv_textarea_set_text(ui_TextAreaMacro, get_macro_content().c_str());
+    lv_bar_set_value(ui_BarMacro, 0, LV_ANIM_OFF);
 }
 
 // =========================数字输入键盘====================================
@@ -149,6 +150,7 @@ void funcMacroTextAreaClicked(lv_event_t * e){
 void func_macro_start_cb(lv_event_t * e){
     static bool is_started = false;
     if (!is_started){
+        if( get_macro_lenght() == 0) {return;}
         lv_obj_set_style_bg_color(ui_btnMacroStart, lv_color_hex(0xE60B0B), LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_label_set_text(ui_Label7, "Stop");
         start_macro();
@@ -157,13 +159,15 @@ void func_macro_start_cb(lv_event_t * e){
         lv_obj_set_style_bg_color(ui_btnMacroStart, lv_color_hex(0x0D8723), LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_label_set_text(ui_Label7, "Start");
         stop_macro();
+        
         is_started = false;
     }
 }
 
 void func_macro_key_ready_btn(lv_event_t * e){
     const char *text = lv_textarea_get_text(ui_TextAreaKey);
-    lv_textarea_set_text(ui_TextAreaMacro, text);  
+    lv_textarea_set_text(ui_TextAreaMacro, text);
+    save_macro(String(text));
 }
 
 // =========================步进电机按钮====================================

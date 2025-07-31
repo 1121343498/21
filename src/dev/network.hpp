@@ -34,10 +34,10 @@ bool wifi_initalize_from_file(){
         return true;
       }
     }
-    logln("[NETWORK] WiFi连接超时");
+    logln("[NETWORK] WiFi overtime");
     return false;
   } else {
-    logln("[FS] wifi.txt文件不存在");
+    logln("[FS] wifi.txt not exist");
     return false;
   }
 }
